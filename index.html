@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مستخرج النصوص الذكي</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            padding: 20px; 
+            text-align: center; 
+            background-color: #f4f4f9; 
+            margin: 0;
+        }
+        h2 { color: #333; margin-top: 30px; }
+        input, button { 
+            padding: 15px; 
+            width: 100%; 
+            max-width: 500px; 
+            margin: 10px 0; 
+            font-size: 16px; 
+            border-radius: 8px; 
+            border: 1px solid #ccc; 
+            box-sizing: border-box;
+        }
+        button { 
+            background-color: #28a745; 
+            color: white; 
+            border: none; 
+            font-weight: bold; 
+            cursor: pointer; 
+        }
+        button:hover { background-color: #218838; }
+        #result { 
+            margin: 20px auto; 
+            padding: 15px; 
+            background-color: white; 
+            border: 1px solid #ccc; 
+            border-radius: 8px; 
+            min-height: 150px; 
+            max-width: 500px;
+            text-align: right; 
+            white-space: pre-wrap;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>تحويل الفيديو إلى نص مكتوب</h2>
+    <input type="url" id="videoUrl" placeholder="ضع رابط الفيديو هنا (يوتيوب مثلاً)...">
+    <button onclick="transcribeVideo()">استخراج النص الآن</button>
+    
+    <div id="result">النتيجة ستظهر هنا...</div>
+
+    <script>
+        async function transcribeVideo() {
+            const url = document.getElementById('videoUrl').value;
+            const resultDiv = document.getElementById('result');
+
+            if (!url) {
+                resultDiv.innerText = "⚠️ الرجاء إدخال رابط الفيديو أولاً!";
+                return;
+            }
+
+            resultDiv.innerText = "⏳ جاري الاتصال بالخادم، تحميل الفيديو، واستخراج النص...\nقد يستغرق الأمر دقيقة أو أكثر حسب طول الفيديو ونوع الخادم.";
+
+            try {
+                // الرابط المباشر الخاص بمساحتك على منصة Hugging Face
+                const HF_API_URL = 'https://zahereee-video-to-text.hf.space/transcribe';
+
+
+                const response = await fetch(HF_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ video_url: url })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "فشل الخادم في معالجة الفيديو.");
+                }
+
+                resultDiv.innerText = data.text || "تمت العملية بنجاح، ولكن لم يتم العثور على كلام لتحويله لنص.";
+                
+            } catch (error) {
+                resultDiv.innerText = "❌ حدث خطأ أثناء العملية:\n" + error.message + "\n\nتأكد أن الخادم في حالة Running وليس نائماً.";
+            }
+        }
+    </script>
+
+</body>
+</html>
